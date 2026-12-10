@@ -3,6 +3,7 @@ package com.example.posely.ui.library
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -41,7 +43,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.posely.data.Pose
-import com.example.posely.data.PoseCategory
+import com.example.posely.data.PoseFilter
 import com.example.posely.data.PoseLibrary
 import com.example.posely.ui.theme.PoselyTheme
 
@@ -50,7 +52,7 @@ fun PoseLibraryScreen(
     onPoseClick: (Pose) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var selected by remember { mutableStateOf(PoseCategory.ALL) }
+    var selected by remember { mutableStateOf(PoseFilter.ALL) }
     val poses = remember(selected) { PoseLibrary.filtered(selected) }
 
     Column(
@@ -88,17 +90,19 @@ fun PoseLibraryScreen(
             )
         }
 
+        // 5 个筛选项，窄屏会放不下，做成可横向滚动
         Row(
             Modifier
                 .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PoseCategory.entries.forEach { category ->
+            PoseFilter.entries.forEach { filter ->
                 FilterChip(
-                    selected = category == selected,
-                    onClick = { selected = category },
-                    label = { Text(category.label, fontSize = 13.sp) },
+                    selected = filter == selected,
+                    onClick = { selected = filter },
+                    label = { Text(filter.label, fontSize = 13.sp) },
                     shape = RoundedCornerShape(10.dp),
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -165,7 +169,7 @@ private fun PoseCard(pose: Pose, onClick: () -> Unit) {
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = pose.category.label,
+                text = "${pose.gender.label} · ${pose.category.label}",
                 color = Color.White.copy(alpha = 0.72f),
                 fontSize = 11.sp,
             )
