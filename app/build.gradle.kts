@@ -89,11 +89,29 @@ tasks.register("distApk") {
             throw GradleException("找不到 APK：${source.absolutePath}")
         }
 
-        val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmm"))
         val targetDir = distDir.asFile.apply { mkdirs() }
+
+        // 构建产物没变化就不重复复制，避免每次 Run 都往 dist/ 堆一个几十 MB 的文件
+        val newest = targetDir.listFiles { file -> file.extension == "apk" }
+            ?.maxByOrNull { it.lastModified() }
+        if (newest != null &&
+            newest.length() == source.length() &&
+            newest.lastModified() >= source.lastModified()
+        ) {
+            logger.lifecycle("APK 内容未变化，跳过复制")
+            return@doLast
+        }
+
+        val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmm"))
         val target = targetDir.resolve("${appName}_v${versionName}_debug_$stamp.apk")
 
         source.copyTo(target, overwrite = true)
         logger.lifecycle("APK 已复制到 ${target.absolutePath}")
     }
+}
+
+// 让 Android Studio 的普通构建（assembleDebug）也自动产出一份带时间戳的副本。
+// 注意不要改成 assembleDebug.dependsOn(distApk)，那会形成循环依赖。
+tasks.matching { it.name == "assembleDebug" }.configureEach {
+    finalizedBy("distApk")
 }
