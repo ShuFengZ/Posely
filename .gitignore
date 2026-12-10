@@ -20,5 +20,5 @@ local.properties
 # 分发用的 APK 产物
 /dist/
 
-# 图标设计稿预览
-.workbuddy/icon/*.png
+# 图标设计工作区（成品已提交到 res/）
+.workbuddy/icon/
