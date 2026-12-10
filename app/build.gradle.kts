@@ -1,3 +1,6 @@
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -58,4 +61,39 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+/**
+ * 编译 debug APK 并复制到根目录 dist/，文件名带版本号与时间戳。
+ *
+ * 用法：./gradlew distApk
+ * 产物：dist/Posely_v1.0_debug_20261210_2054.apk
+ *
+ * dist/ 不做自动清理，旧文件需手动删除。
+ */
+tasks.register("distApk") {
+    group = "distribution"
+    description = "编译 debug APK 并复制到 dist/，文件名带版本号与时间戳"
+
+    dependsOn("assembleDebug")
+
+    // 配置期就把这些值取出来，避免执行期访问 project（configuration cache 要求）
+    val appName = rootProject.name
+    val versionName = android.defaultConfig.versionName ?: "unknown"
+    val apkFile = layout.buildDirectory.file("outputs/apk/debug/app-debug.apk")
+    val distDir = rootProject.layout.projectDirectory.dir("dist")
+
+    doLast {
+        val source = apkFile.get().asFile
+        if (!source.exists()) {
+            throw GradleException("找不到 APK：${source.absolutePath}")
+        }
+
+        val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmm"))
+        val targetDir = distDir.asFile.apply { mkdirs() }
+        val target = targetDir.resolve("${appName}_v${versionName}_debug_$stamp.apk")
+
+        source.copyTo(target, overwrite = true)
+        logger.lifecycle("APK 已复制到 ${target.absolutePath}")
+    }
 }

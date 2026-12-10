@@ -16,3 +16,6 @@ local.properties
 
 # 本地调试截图
 .workbuddy/screens/
+
+# 分发用的 APK 产物
+/dist/
