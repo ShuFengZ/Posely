@@ -19,3 +19,6 @@ local.properties
 
 # 分发用的 APK 产物
 /dist/
+
+# 图标设计稿预览
+.workbuddy/icon/*.png
