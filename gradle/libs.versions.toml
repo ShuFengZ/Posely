@@ -10,7 +10,6 @@ kotlin = "2.2.10"
 composeBom = "2026.02.01"
 camera = "1.7.0"
 navigationCompose = "2.10.2"
-coil = "3.7.0"
 lifecycleViewmodelCompose = "2.6.1"
 
 [libraries]
